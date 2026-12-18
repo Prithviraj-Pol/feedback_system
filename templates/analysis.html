@@ -1,1 +1,52 @@
-{% extends 'base.html' %}{% block content %}<div class="page-heading"><h1>Feedback analysis</h1><p>Question-wise positive, negative and neutral distribution.</p></div>{% for q in analysis.questions %}<div class="card p-3 mb-3"><h5>Q{{ q.order }}. {{ q.text }}</h5>{% if q.order < 5 %}<p class="small text-muted">Responses: {{ q.total }}</p><div class="d-flex gap-3 flex-wrap small"><span class="positive-text">Positive {{ q.positive_pct }}%</span><span class="negative-text">Negative {{ q.negative_pct }}%</span><span class="neutral-text">Neutral {{ q.neutral_pct }}%</span></div><div class="progress mt-2"><div class="progress-bar bg-success" style="width:{{ q.positive_pct }}%"></div><div class="progress-bar bg-danger" style="width:{{ q.negative_pct }}%"></div><div class="progress-bar bg-secondary" style="width:{{ q.neutral_pct }}%"></div></div>{% else %}<p>Yes: {{ q.yes }} · No: {{ q.no }}</p>{% endif %}</div>{% endfor %}<h3 class="mt-4">Upload question photographs</h3>{% for q in analysis.questions %}<form class="upload-row" method="post" enctype="multipart/form-data" action="{{ url_for('upload_question_image',question_id=q.order) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>Question {{ q.order }} image</label><input type="file" name="image" accept=".png,.jpg,.jpeg,.webp" required><button class="btn btn-sm btn-outline-primary">Upload</button></form>{% endfor %}{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div>
+    <div class="eyebrow">QUESTIONNAIRE ANALYTICS</div>
+    <h1>Feedback analysis</h1>
+    <p class="mb-0">Question-wise positive, negative and neutral distribution.</p>
+  </div>
+  <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card chart-card p-4 h-100">
+      <div class="eyebrow">VISUAL SUMMARY</div>
+      <h5 class="mt-1 mb-3">Question-wise sentiment graph (Q1–Q4)</h5>
+      <div class="chart-box">
+        <canvas id="chart-question-sentiment" aria-label="Question-wise sentiment bar chart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card chart-card p-4 h-100">
+      <div class="eyebrow">QUESTION 5</div>
+      <h5 class="mt-1 mb-3">Further training needed</h5>
+      <div class="chart-box">
+        <canvas id="chart-training-requests" aria-label="Further training requests doughnut chart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% for q in analysis.questions %}
+  <div class="card p-3 mb-3">
+    <h5>Q{{ q.order }}. {{ q.text }}</h5>
+    {% if q.order < 5 %}
+      <p class="small text-muted">Responses: {{ q.total }}</p>
+      <div class="d-flex gap-3 flex-wrap small">
+        <span class="positive-text">Positive {{ q.positive_pct }}% ({{ q.positive }})</span>
+        <span class="negative-text">Negative {{ q.negative_pct }}% ({{ q.negative }})</span>
+        <span class="neutral-text">Neutral {{ q.neutral_pct }}% ({{ q.neutral }})</span>
+      </div>
+      <div class="progress mt-2">
+        <div class="progress-bar bg-success" style="width:{{ q.positive_pct }}%"></div>
+        <div class="progress-bar bg-danger" style="width:{{ q.negative_pct }}%"></div>
+        <div class="progress-bar bg-secondary" style="width:{{ q.neutral_pct }}%"></div>
+      </div>
+    {% else %}
+      <p class="mb-0">Yes: {{ q.yes }} · No: {{ q.no }}</p>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}
+{% block scripts %}{% include '_chart_scripts.html' %}{% endblock %}

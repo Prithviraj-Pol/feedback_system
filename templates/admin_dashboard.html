@@ -1,1 +1,44 @@
-{% extends 'base.html' %}{% block content %}<div class="page-heading"><div class="eyebrow">ADMINISTRATION</div><h1>Admin dashboard</h1><p>Feedback overview and analysis.</p></div><div class="row g-3 mb-4">{% for label,value in [('Participants',stats.participants),('Submissions',stats.submissions),('Positive',analysis.positive),('Negative',analysis.negative),('Neutral',analysis.neutral)] %}<div class="col-6 col-lg"><div class="stat-card"><div class="text-muted small">{{ label }}</div><div class="stat-number">{{ value }}</div></div></div>{% endfor %}</div><div class="row g-3"><div class="col-md-4"><a class="menu-card" href="{{ url_for('admin_feedback') }}">Participant responses</a></div><div class="col-md-4"><a class="menu-card" href="{{ url_for('admin_analysis') }}">Feedback analysis</a></div><div class="col-md-4"><a class="menu-card" href="{{ url_for('admin_results') }}">Results analysis</a></div></div>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <h1>Admin dashboard</h1>
+  <p>Feedback overview and analysis.</p>
+</div>
+<div class="row g-3 mb-4">
+  {% for label,value in [('Participants',stats.participants),('Submissions',stats.submissions),('Positive',analysis.positive),('Negative',analysis.negative),('Neutral',analysis.neutral)] %}
+    <div class="col-6 col-lg">
+      <div class="stat-card">
+        <div class="text-muted small">{{ label }}</div>
+        <div class="stat-number">{{ value }}</div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><a class="menu-card" href="{{ url_for('admin_feedback') }}">Participant responses</a></div>
+  <div class="col-md-4"><a class="menu-card" href="{{ url_for('admin_analysis') }}">Feedback analysis</a></div>
+  <div class="col-md-4"><a class="menu-card" href="{{ url_for('admin_results') }}">Results analysis</a></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card chart-card p-4 h-100">
+      <div class="eyebrow">OVERALL SENTIMENT</div>
+      <h5 class="mt-1 mb-3">Questions 1–4 sentiment split</h5>
+      <div class="chart-box">
+        <canvas id="chart-overall-sentiment" aria-label="Overall sentiment doughnut chart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card chart-card p-4 h-100">
+      <div class="eyebrow">QUESTION COMPARISON</div>
+      <h5 class="mt-1 mb-3">Sentiment by question (Q1–Q4)</h5>
+      <div class="chart-box">
+        <canvas id="chart-question-sentiment" aria-label="Question-wise sentiment bar chart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% include '_chart_scripts.html' %}{% endblock %}

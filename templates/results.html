@@ -1,1 +1,58 @@
-{% extends 'base.html' %}{% block content %}<div class="page-heading"><h1>Results analysis</h1><p>Overall sentiment for Questions 1–4. Question 5 is reported separately.</p></div><div class="row g-3"><div class="col-md-4"><div class="result-card positive"><div>Positive</div><strong>{{ analysis.positive_pct }}%</strong><small>{{ analysis.positive }} responses</small></div></div><div class="col-md-4"><div class="result-card negative"><div>Negative</div><strong>{{ analysis.negative_pct }}%</strong><small>{{ analysis.negative }} responses</small></div></div><div class="col-md-4"><div class="result-card neutral"><div>Neutral</div><strong>{{ analysis.neutral_pct }}%</strong><small>{{ analysis.neutral }} responses</small></div></div></div><div class="card p-4 mt-4"><h4>Further training requests (Question 5)</h4><p>Yes: {{ analysis.yes_count }} · No: {{ analysis.no_count }}</p><ul>{% for topic in analysis.training_topics %}<li>{{ topic }}</li>{% else %}<li>No additional training topics submitted.</li>{% endfor %}</ul></div>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div>
+    <div class="eyebrow">RESULTS SUMMARY</div>
+    <h1>Results analysis</h1>
+    <p class="mb-0">Overall sentiment for Questions 1–4. Question 5 is reported separately.</p>
+  </div>
+  <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="result-card positive"><div>Positive</div><strong>{{ analysis.positive_pct }}%</strong><small>{{ analysis.positive }} responses</small></div></div>
+  <div class="col-md-4"><div class="result-card negative"><div>Negative</div><strong>{{ analysis.negative_pct }}%</strong><small>{{ analysis.negative }} responses</small></div></div>
+  <div class="col-md-4"><div class="result-card neutral"><div>Neutral</div><strong>{{ analysis.neutral_pct }}%</strong><small>{{ analysis.neutral }} responses</small></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="card chart-card p-4 h-100">
+      <div class="eyebrow">SENTIMENT SHARE</div>
+      <h5 class="mt-1 mb-3">Overall sentiment graph</h5>
+      <div class="chart-box">
+        <canvas id="chart-overall-sentiment" aria-label="Overall sentiment doughnut chart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card chart-card p-4 h-100">
+      <div class="eyebrow">RESPONSE SCALE</div>
+      <h5 class="mt-1 mb-3">Likert choice distribution (Q1–Q4)</h5>
+      <div class="chart-box">
+        <canvas id="chart-likert-breakdown" aria-label="Likert choice distribution bar chart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card p-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-7">
+      <div class="eyebrow">QUESTION 5</div>
+      <h4 class="mt-1">Further training requests</h4>
+      <p>Yes: {{ analysis.yes_count }} · No: {{ analysis.no_count }}</p>
+      <ul class="mb-0">
+        {% for topic in analysis.training_topics %}
+          <li>{{ topic }}</li>
+        {% else %}
+          <li>No additional training topics submitted.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="col-lg-5">
+      <div class="chart-box chart-box-sm">
+        <canvas id="chart-training-requests" aria-label="Further training requests chart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% include '_chart_scripts.html' %}{% endblock %}
